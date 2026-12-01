@@ -1,0 +1,11 @@
+SELECT
+    ip,
+    COUNT(*) AS invalid_count
+FROM logs
+WHERE ip NOT REGEXP '^([1-9][0-9]{0,2}|0)(\\.([1-9][0-9]{0,2}|0)){3}$'
+   OR CAST(SUBSTRING_INDEX(ip, '.', 1) AS UNSIGNED) > 255
+   OR CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(ip, '.', 2), '.', -1) AS UNSIGNED) > 255
+   OR CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(ip, '.', 3), '.', -1) AS UNSIGNED) > 255
+   OR CAST(SUBSTRING_INDEX(ip, '.', -1) AS UNSIGNED) > 255
+GROUP BY ip
+ORDER BY invalid_count DESC, ip DESC;
